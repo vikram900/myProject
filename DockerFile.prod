@@ -1,0 +1,21 @@
+# Use Node.js 18 base image
+FROM public.ecr.aws/docker/library/node:18-alpine
+# Set working directory
+WORKDIR /app
+RUN apk add --no-cache curl
+
+# Copy package.json and package-lock.json
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install -g pnpm
+RUN pnpm install
+
+# Copy the rest of the application code
+COPY . .
+
+# Expose port (adjust based on the app's needs)
+EXPOSE 3000
+
+# Command to run both scripts in parallel
+CMD ["pnpm", "run", "start"]

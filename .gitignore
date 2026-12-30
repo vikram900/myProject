@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+node_modules/
+venv/
+env/
+.venv/
+*.pem
+*.key
+credentials.json
+service-account.json
+firebase-messaging.json
+__pycache__/

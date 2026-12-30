@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <title>Razorpay Demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+</head>
+
+<body>
+  <h2>Pay with Razorpay (Demo)</h2>
+  <button id="payBtn">Pay ₹500</button>
+
+  <!-- Razorpay Checkout JS -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <script>
+    document.getElementById('payBtn').addEventListener('click', async () => {
+      try {
+        // Ask server to create an order (server must use your secret key)
+        const resp = await fetch('http://localhost:3000/razorpay/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            "bookingId": "90da1a7f-6f50-4b55-897e-be7a84a6e693",
+            "userId": "178"
+          }) // amount in paise (₹500 = 50000 paise)
+        });
+        const order = await resp.json();
+
+        if (!order || !order.id) {
+          alert('Failed to create order');
+          return;
+        }
+
+        const options = {
+          key: 'rzp_test_mcVHp2LM5eR8JO', // replace with your RAZORPAY_KEY_ID (test or live)
+          amount: order.amount,
+          currency: order.currency,
+          name: 'Demo Company',
+          description: 'Test Payment',
+          order_id: order.id, // IMPORTANT: link the server-created order
+          handler: async function (response) {
+            // response.razorpay_payment_id, response.razorpay_order_id, response.razorpay_signature
+            // Send to server to verify signature / capture or save payment record
+            const verifyResp = await fetch('/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(response)
+            });
+            const verifyResult = await verifyResp.json();
+            if (verifyResult.success) {
+              alert('Payment successful and verified!');
+            } else {
+              alert('Payment verification failed: ' + (verifyResult.error || 'unknown'));
+            }
+          },
+          prefill: { name: '', email: '' },
+          theme: { color: '#3399cc' }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+      } catch (err) {
+        console.error(err);
+        alert('Error initiating payment');
+      }
+    });
+  </script>
+</body>
+
+</html>

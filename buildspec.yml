@@ -1,0 +1,70 @@
+# version: 0.2
+
+# phases:
+#   pre_build:
+#     commands:
+#       - docker -v
+#       - echo "Retrieving the ECR authorization token and logging in..."
+#       - echo $CODEBUILD_RESOLVED_SOURCE_VERSION
+#       - |
+#         export ECR_LOGIN=$(aws ecr get-authorization-token --region $AWS_DEFAULT_REGION --output text --query 'authorizationData[].authorizationToken' | base64 -d | cut -d: -f2) &&
+#         docker login -u AWS -p $ECR_LOGIN $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+
+#   build:
+#     commands:
+#       - echo "Starting Building the Docker Image"
+#       - echo "Building the Docker image..."
+#       - docker build -f DockerFile.prod -t $ECR_REPO_NAME:$CODEBUILD_RESOLVED_SOURCE_VERSION .
+#       - docker tag $ECR_REPO_NAME:$CODEBUILD_RESOLVED_SOURCE_VERSION $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO_NAME:$CODEBUILD_RESOLVED_SOURCE_VERSION
+#       - docker tag $ECR_REPO_NAME:$CODEBUILD_RESOLVED_SOURCE_VERSION $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO_NAME:latest
+
+#   post_build:
+#     commands:
+#       - echo "Pushing the Docker images to ECR..."
+#       - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO_NAME:$CODEBUILD_RESOLVED_SOURCE_VERSION
+#       - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO_NAME:latest
+#       - echo "Docker images pushed with tags $IMAGE_VERSION and latest."
+# # Generate the imagedefinitions.json file for CodePipeline to use in ECS
+#       - echo "Creating imagedefinitions.json file..."
+#       - echo '[{"name":"'"$APP_NAME"'","imageUri":"'"$AWS_ACCOUNT_ID"'.dkr.ecr.'"$AWS_DEFAULT_REGION"'.amazonaws.com/'"$ECR_REPO_NAME"':'"$CODEBUILD_RESOLVED_SOURCE_VERSION"'"}]' > imagedefinitions.json
+#       - cat imagedefinitions.json
+
+# artifacts:
+#   files:
+#     - 'imagedefinitions.json'
+
+
+version: 0.2
+ 
+phases:
+  pre_build:
+    commands:
+      - docker -v
+      - echo "Retrieving the ECR authorization token and logging in..."
+      - echo $CODEBUILD_RESOLVED_SOURCE_VERSION
+      - |
+        export ECR_LOGIN=$(aws ecr get-authorization-token --region $AWS_DEFAULT_REGION --output text --query 'authorizationData[].authorizationToken' | base64 -d | cut -d: -f2) &&
+        docker login -u AWS -p $ECR_LOGIN $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+ 
+  build:
+    commands:
+      - echo "Starting Building the Docker Image"
+      - echo "Building the Docker image..."
+      - docker build -f DockerFile.prod -t $ECR_REPO_NAME:$CODEBUILD_RESOLVED_SOURCE_VERSION .
+      - docker tag $ECR_REPO_NAME:$CODEBUILD_RESOLVED_SOURCE_VERSION $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO_NAME:$CODEBUILD_RESOLVED_SOURCE_VERSION
+      - docker tag $ECR_REPO_NAME:$CODEBUILD_RESOLVED_SOURCE_VERSION $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO_NAME:latest
+ 
+  post_build:
+    commands:
+      - echo "Pushing the Docker images to ECR..."
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO_NAME:$CODEBUILD_RESOLVED_SOURCE_VERSION
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO_NAME:latest
+      - echo "Docker images pushed with tags $IMAGE_VERSION and latest."
+# Generate the imagedefinitions.json file for CodePipeline to use in ECS
+      - echo "Creating imagedefinitions.json file..."
+      - echo '[{"name":"'"$APP_NAME"'","imageUri":"'"$AWS_ACCOUNT_ID"'.dkr.ecr.'"$AWS_DEFAULT_REGION"'.amazonaws.com/'"$ECR_REPO_NAME"':'"$CODEBUILD_RESOLVED_SOURCE_VERSION"'"}]' > imagedefinitions.json
+      - cat imagedefinitions.json
+ 
+artifacts:
+  files:
+    - 'imagedefinitions.json'
